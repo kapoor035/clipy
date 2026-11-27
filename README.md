@@ -39,6 +39,16 @@
 	<a href="https://www.facebook.com/people/Clipy/61571411081419/">Facebook</a>
 </p>
 
+## Changes in this fork
+
+This fork (`kapoor035/clipy`) implements [clipy-recorder/clipy#71](https://github.com/clipy-recorder/clipy/issues/71) (**Task W15: Say which desktop test steps run on which OS**):
+
+- **[CONTRIBUTING.md](CONTRIBUTING.md#desktop-app)** — Separated the desktop test and run steps into cross-platform checks (**macOS, Linux, and Windows**), **macOS-only** steps (`setup:native-deps`, `test-rust.sh`, `tauri:dev`), and **Windows** / **Linux** notes, using the exact crate test commands from [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **[desktop/README.md](desktop/README.md#test-it)** — Reorganized **Test it** into **Any OS (macOS, Linux, Windows)**, **macOS only**, **Windows**, and **Linux** subsections, including `--no-default-features` for `clipy-local-stt` and the Windows CI compile check steps.
+- **[desktop/scripts/test-rust.sh](desktop/scripts/test-rust.sh)** — Added an early `uname -s` check so non-macOS hosts stop immediately with a one-line message pointing to `desktop/README.md (Test it)`.
+
+*(Note: Drop this section before opening an upstream pull request so the PR only touches the W15 files.)*
+
 ## Give your AI agent eyes in 30 seconds
 
 In Claude Code:

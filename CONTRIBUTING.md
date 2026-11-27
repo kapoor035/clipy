@@ -92,18 +92,39 @@ the Command Line Tools. On Windows, Visual Studio Build Tools with the C++
 workload and a shared FFmpeg 7 build with `FFMPEG_DIR` pointing at it. Full
 build notes are in [desktop/README.md](desktop/README.md).
 
+These checks run on **macOS, Linux and Windows** (`speech-permissions.test.mjs`
+skips its Apple Speech check off macOS, and `clipy-local-stt` uses
+`--no-default-features` so Cargo does not build the `sherpa-onnx` engine or
+download its native archive):
+
 ```bash
 cd desktop
 pnpm install --frozen-lockfile
-pnpm tauri:icon
-pnpm setup:native-deps            # macOS: downloads the FFmpeg framework
 pnpm exec tsc --noEmit
-bash scripts/test-rust.sh --locked --lib
 node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.mjs
+(cd src-tauri/crates/clipy-local-edition && cargo test --locked)
+(cd src-tauri/crates/clipy-local-moments && cargo test --locked)
+(cd src-tauri/crates/clipy-local-stt && cargo test --locked --no-default-features)
+```
+
+On **macOS only**, you can also test and run the full desktop app
+(`setup:native-deps` and `test-rust.sh` rely on the macOS FFmpeg framework and
+do not run on other platforms):
+
+```bash
+pnpm tauri:icon
+pnpm setup:native-deps
+bash scripts/test-rust.sh --locked --lib
 pnpm tauri:dev                    # run the desktop app
 ```
 
-The crates in `desktop/src-tauri/crates/` have their own `cargo test`.
+On **Windows**, you can run the cross-platform checks above plus the CI compile
+check (`cargo check --locked` in `desktop/src-tauri` after `pnpm tauri:icon`,
+`pnpm run build` and the Windows staging steps in
+[desktop/README.md](desktop/README.md#test-it)), or run/build the app with
+`pnpm tauri:dev` / `pnpm tauri:build` once `FFMPEG_DIR` is set. On **Linux**,
+only the cross-platform checks above apply — the desktop app targets macOS and
+Windows only.
 
 ## Pull requests
 

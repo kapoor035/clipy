@@ -61,16 +61,63 @@ Security.
 
 ## Test it
 
+From `desktop/`, after `pnpm install --frozen-lockfile`:
+
+### Any OS (macOS, Linux, Windows)
+
 ```bash
 pnpm exec tsc --noEmit
-bash scripts/test-rust.sh --locked --lib   # finds the FFmpeg framework for you
 node --test scripts/desktop-packaging.test.mjs scripts/speech-permissions.test.mjs
 ```
 
+`speech-permissions.test.mjs` runs its Apple Speech probe on macOS and skips it
+elsewhere.
+
 `src-tauri/crates/clipy-local-moments` (moment selection),
 `src-tauri/crates/clipy-local-stt` (transcription) and
-`src-tauri/crates/clipy-local-edition` are separate crates with their own
-`cargo test`.
+`src-tauri/crates/clipy-local-edition` are separate crates. Run them the same
+way `.github/workflows/ci.yml` does (`--no-default-features` skips the
+`sherpa-onnx` engine so Cargo does not download an unchecked native archive):
+
+```bash
+(cd src-tauri/crates/clipy-local-edition && cargo test --locked)
+(cd src-tauri/crates/clipy-local-moments && cargo test --locked)
+(cd src-tauri/crates/clipy-local-stt && cargo test --locked --no-default-features)
+```
+
+### macOS only
+
+`scripts/test-rust.sh` only works on macOS (it runs `pnpm setup:native-deps`
+for the macOS FFmpeg framework and sets `DYLD_FALLBACK_LIBRARY_PATH`; on other
+platforms it stops immediately):
+
+```bash
+pnpm tauri:icon
+bash scripts/test-rust.sh --locked --lib   # finds the FFmpeg framework for you
+```
+
+### Windows
+
+Windows contributors can run the **Any OS** checks above, run or build the app
+with `pnpm tauri:dev` / `pnpm tauri:build` (with `FFMPEG_DIR` set to a shared
+FFmpeg 7 build), or run the CI compile check in PowerShell (`test-rust.sh` does
+not run on Windows):
+
+```powershell
+pnpm tauri:icon
+pnpm run build
+node scripts/stage-ffmpeg-dlls.mjs
+node scripts/stage-segmentation-assets.mjs
+$line = node scripts/stage-sherpa-onnx.mjs | Where-Object { $_ -like 'SHERPA_ONNX_ARCHIVE_DIR=*' }
+$env:SHERPA_ONNX_ARCHIVE_DIR = ($line -split '=', 2)[1]
+cd src-tauri
+cargo check --locked
+```
+
+### Linux
+
+Only the **Any OS** checks above run on Linux; the desktop app (`src-tauri`)
+targets macOS and Windows only.
 
 ## Drive it from an agent
 
